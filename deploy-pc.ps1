@@ -32,10 +32,12 @@ if (-not (Need go)) {
 # 2. Source + patch
 if (-not (Test-Path "$Dir\src")) { git clone --depth 1 $AuroraRepo "$Dir\src" }
 if (-not (Test-Path "$Dir\astra.patch")) {
-  git clone --depth 1 $Repo "$Dir\repo"
-  Copy-Item "$Dir\repo\astra.patch" "$Dir\astra.patch"
+  # Download the patch directly: a git clone on Windows rewrites line endings (CRLF)
+  # and the patch then fails to apply.
+  Invoke-WebRequest "https://raw.githubusercontent.com/Moneyinvest700/astra-web-api/main/astra.patch" -OutFile "$Dir\astra.patch"
 }
 Push-Location "$Dir\src"
+git config core.autocrlf false
 git apply --check "$Dir\astra.patch" 2>$null
 if ($LASTEXITCODE -eq 0) { git apply "$Dir\astra.patch" }
 $env:GOTOOLCHAIN = "auto"
